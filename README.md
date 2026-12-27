@@ -1,4 +1,4 @@
-# Neon Blog
+# Neon Pulse
 
 Next.js (App Router) + MongoDB Atlas, ready for GitHub and Vercel.
 
@@ -34,6 +34,7 @@ Never commit a `.env` file.
 | ADMIN_PASSWORD | 12+ characters, not used anywhere else |
 | SESSION_SECRET | 32+ random characters |
 | SITE_URL | https://your-project.vercel.app |
+| SITE_TZ | optional, default Asia/Dhaka |
 
 3. Deploy. Open `/api/health` (expect `{"database":"ok"}`), then `/admin`.
 4. If you change a variable later, redeploy.
@@ -55,6 +56,13 @@ newsletter sign-up; SEO tags, structured data, sitemap, RSS; dark and light them
 ## Not included yet
 Reader accounts, several authors, image uploads (paste an https image address), sending newsletters
 (add email confirmation and unsubscribe before you send any), analytics beyond view counts.
+
+## Home page
+- **Featured entry** is your newest published post; older ones fill "Latest Entries".
+- **Cover images:** posts without one get a default picture from `public/covers/`.
+- **Life & Tech / Reflections** menu items list posts tagged `life-tech` or `reflections`.
+- **Habit Tracker** (`/habits`): sign in and save water, focus, steps and vibe for the day.
+  The streak counts days logged in a row. These numbers are visible to every visitor.
 
 ## Change the look
 Site name: `lib/config.js`. Colours: the top of `app/globals.css`.
