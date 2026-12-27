@@ -8,7 +8,7 @@ import { allow } from '@/lib/limit';
 import { requireAdmin } from '@/lib/auth';
 import { getPost, toId } from '@/lib/posts';
 import { createToken, sameText, SESSION_SECONDS } from '@/lib/session';
-import { isEmail, parseTags, readingTime, slugify } from '@/lib/util';
+import { dayKey, isEmail, parseTags, readingTime, slugify } from '@/lib/util';
 
 const text = (form, name, max) => String(form.get(name) || '').trim().slice(0, max);
 const cookieOptions = (maxAge) => ({
@@ -168,4 +168,26 @@ export async function moderate(form) {
     await db.collection('comments').updateOne({ _id: id }, { $set: { status } });
   }
   revalidatePath('/', 'layout');
+}
+
+export async function saveHabit(_state, form) {
+  await requireAdmin();
+  const day = text(form, 'day', 10);
+  const parsed = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day || day > dayKey()) {
+    return { error: 'Choose today or an earlier date.' };
+  }
+  const limits = { water: 100, focus: 24, steps: 200000 };
+  const values = {};
+  for (const [name, max] of Object.entries(limits)) {
+    const raw = text(form, name, 10);
+    const n = Number(raw);
+    if (!raw || !Number.isFinite(n) || n < 0 || n > max) return { error: `Enter ${name} between 0 and ${max}.` };
+    values[name] = name === 'focus' ? Math.round(n * 10) / 10 : Math.round(n);
+  }
+  const db = await getDb();
+  await db.collection('habits').updateOne(
+    { _id: day }, { $set: { ...values, vibe: text(form, 'vibe', 24), updatedAt: new Date() } }, { upsert: true });
+  revalidatePath('/', 'layout');
+  return { message: `Saved ${day}.` };
 }

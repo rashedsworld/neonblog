@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { approvedComments, findMovedPost, getPost, relatedPosts } from '@/lib/posts';
 import { isAdmin } from '@/lib/auth';
 import { renderMarkdown } from '@/lib/markdown';
-import { formatDate, safeDecode } from '@/lib/util';
+import { formatDate, hashTag, safeDecode } from '@/lib/util';
 import { siteUrl } from '@/lib/config';
 import { ArticleTools } from '@/components/ArticleTools';
 import { CommentForm } from '@/components/Forms';
@@ -51,14 +51,14 @@ export default async function PostPage({ params }) {
   const thread = (parent) => comments.filter((c) => String(c.parentId || '') === parent);
 
   return (
-    <article>
+    <article className="entry">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       {hidden && <p className="card">Preview: only you can see this draft or scheduled post.</p>}
       <h1 className="glow">{post.title}</h1>
       <p className="muted">
         {post.publishedAt ? formatDate(post.publishedAt) : 'Not published'} · Updated {formatDate(post.updatedAt)} · {post.minutes} min read
       </p>
-      <p className="chips">{post.tags.map((t) => <Link key={t} href={`/tags/${encodeURIComponent(t)}`}>#{t}</Link>)}</p>
+      <p className="chips">{post.tags.map((t) => <Link key={t} href={`/tags/${encodeURIComponent(t)}`}>{hashTag(t)}</Link>)}</p>
       {post.cover && <img className="cover" src={post.cover} alt={post.coverAlt} />}
       {toc.length > 1 && (
         <details className="card" open>

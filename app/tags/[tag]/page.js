@@ -1,9 +1,9 @@
 import { listPosts } from '@/lib/posts';
-import { safeDecode } from '@/lib/util';
+import { safeDecode, tagLabel } from '@/lib/util';
 import { PostList, Pager } from '@/components/PostList';
 
 export async function generateMetadata({ params }) {
-  return { title: `#${safeDecode((await params).tag)}` };
+  return { title: tagLabel(safeDecode((await params).tag)) };
 }
 
 export default async function TagPage({ params, searchParams }) {
@@ -12,8 +12,8 @@ export default async function TagPage({ params, searchParams }) {
   const { posts, hasMore } = await listPosts({ page, tag });
   return (
     <>
-      <h1>#{tag}</h1>
-      {posts.length ? <PostList posts={posts} /> : <p>No posts with this tag.</p>}
+      <h1>{tagLabel(tag)}</h1>
+      {posts.length ? <PostList posts={posts} /> : <p>No posts yet. Tag a post “{tag}” and it will show here.</p>}
       <Pager base={`/tags/${encodeURIComponent(tag)}`} page={page} hasMore={hasMore} />
     </>
   );

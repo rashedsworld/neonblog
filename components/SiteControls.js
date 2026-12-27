@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Sun } from './Icons';
 
 function save(key, value) {
   try { localStorage.setItem(key, value); } catch {}
@@ -26,15 +27,18 @@ export function SiteControls() {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     save('theme', root.dataset.theme);
   }
-  function toggleMotion() {
+  return (
+    <button type="button" className="switch" onClick={toggleTheme} aria-label="Switch between dark and light theme">
+      <span className="knob" /><Sun />
+    </button>
+  );
+}
+
+export function MotionToggle() {
+  function toggle() {
     const root = document.documentElement;
     root.dataset.motion = root.dataset.motion === 'off' ? 'on' : 'off';
     save('motion', root.dataset.motion);
   }
-  return (
-    <>
-      <button type="button" className="ghost" onClick={toggleTheme}>Theme</button>
-      <button type="button" className="ghost" onClick={toggleMotion}>Motion</button>
-    </>
-  );
+  return <button type="button" className="linklike" onClick={toggle}>Motion on/off</button>;
 }
